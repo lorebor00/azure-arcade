@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AzureArcade — Giochi nel Cloud</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@300;400;700&display=swap');
+
+    :root {
+      --neon-green: #39ff14;
+      --neon-blue: #00f5ff;
+      --neon-pink: #ff006e;
+      --dark-bg: #0a0a0f;
+      --card-bg: #12121e;
+      --border: #1e1e3a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark-bg);
+      color: #e0e0ff;
+      font-family: 'Roboto Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Griglia animata di sfondo */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      z-index: 1;
+    }
+
+    .logo {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      color: var(--neon-green);
+      text-shadow: 0 0 10px var(--neon-green), 0 0 30px var(--neon-green);
+      letter-spacing: 2px;
+      animation: flicker 4s infinite;
+    }
+
+    .tagline {
+      margin-top: 0.8rem;
+      font-size: 0.75rem;
+      color: var(--neon-blue);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    @keyframes flicker {
+      0%,95%,100% { opacity: 1; }
+      96% { opacity: 0.8; }
+      97% { opacity: 1; }
+      98% { opacity: 0.6; }
+      99% { opacity: 1; }
+    }
+
+    .azure-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(0,245,255,0.3);
+      border-radius: 20px;
+      font-size: 0.6rem;
+      color: rgba(0,245,255,0.7);
+      letter-spacing: 2px;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    h2 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.8rem;
+      color: var(--neon-blue);
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(57,255,20,0.04));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .game-card:hover {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 20px rgba(57,255,20,0.15);
+      transform: translateY(-3px);
+    }
+
+    .game-card:hover::before { opacity: 1; }
+
+    .game-icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .game-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.75rem;
+      color: var(--neon-green);
+      margin-bottom: 0.6rem;
+    }
+
+    .game-desc {
+      font-size: 0.7rem;
+      color: rgba(224,224,255,0.5);
+      line-height: 1.6;
+    }
+
+    .game-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.2rem 0.6rem;
+      background: rgba(57,255,20,0.1);
+      border: 1px solid rgba(57,255,20,0.3);
+      border-radius: 4px;
+      font-size: 0.55rem;
+      color: var(--neon-green);
+      letter-spacing: 1px;
+    }
+
+    .soon-card {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .soon-card:hover {
+      border-color: var(--border);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Leaderboard */
+    .leaderboard-section { margin-top: 2rem; }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+
+    .lb-table th {
+      color: var(--neon-blue);
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+
+    .lb-table td {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid rgba(30,30,58,0.5);
+      color: rgba(224,224,255,0.8);
+    }
+
+    .lb-table tr:first-child td { color: #ffd700; }
+    .lb-table tr:nth-child(2) td { color: #c0c0c0; }
+    .lb-table tr:nth-child(3) td { color: #cd7f32; }
+
+    .rank-num {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.6rem;
+      color: inherit;
+    }
+
+    .score-val {
+      color: var(--neon-green) !important;
+      font-weight: 700;
+    }
+
+    .lb-loading {
+      text-align: center;
+      padding: 2rem;
+      color: rgba(224,224,255,0.3);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.6rem;
+      color: rgba(224,224,255,0.2);
+      letter-spacing: 2px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">⬛ AZURE ARCADE</div>
+    <div class="tagline">Powered by Microsoft Azure + PostgreSQL</div>
+    <div class="azure-badge">☁ Running on Azure App Service</div>
+  </header>
+
+  <main>
+    <h2>▶ SCEGLI UN GIOCO</h2>
+    <div class="games-grid">
+      <a href="/snake" class="game-card">
+        <span class="game-icon">🐍</span>
+        <div class="game-title">SNAKE</div>
+        <div class="game-desc">Il classico serpente. Mangia il cibo, non mordere la coda!</div>
+        <span class="game-badge">✓ DISPONIBILE</span>
+      </a>
+      <div class="game-card soon-card">
+        <span class="game-icon">🧱</span>
+        <div class="game-title">BREAKOUT</div>
+        <div class="game-desc">Rompi tutti i mattoni con la pallina.</div>
+        <span class="game-badge">COMING SOON</span>
+      </div>
+      <div class="game-card soon-card">
+        <span class="game-icon">👾</span>
+        <div class="game-title">INVADERS</div>
+        <div class="game-desc">Difendi la Terra dagli alieni spaziali.</div>
+        <span class="game-badge">COMING SOON</span>
+      </div>
+    </div>
+
+    <div class="leaderboard-section">
+      <h2>🏆 TOP 10 — SNAKE</h2>
+      <div id="lb-container">
+        <div class="lb-loading">CARICAMENTO PUNTEGGI...</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>AZURE ARCADE — PROGETTO DIDATTICO AZ-104 — BUILT WITH ❤ ON AZURE</footer>
+
+  <script>
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        const container = document.getElementById('lb-container');
+
+        if (!data.success || data.leaderboard.length === 0) {
+          container.innerHTML = '<div class="lb-loading">NESSUN PUNTEGGIO ANCORA. SII IL PRIMO!</div>';
+          return;
+        }
+
+        const medals = ['🥇','🥈','🥉'];
+        const rows = data.leaderboard.map((entry, i) => `
+          <tr>
+            <td><span class="rank-num">${medals[i] || `#${i+1}`}</span></td>
+            <td>${escapeHtml(entry.player_name)}</td>
+            <td class="score-val">${entry.score.toLocaleString()}</td>
+            <td>${entry.played_at}</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="lb-table">
+            <thead>
+              <tr><th>#</th><th>GIOCATORE</th><th>PUNTEGGIO</th><th>DATA</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      } catch (e) {
+        document.getElementById('lb-container').innerHTML =
+          '<div class="lb-loading">ERRORE CARICAMENTO (DB non connesso?)</div>';
+      }
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.appendChild(document.createTextNode(text));
+      return d.innerHTML;
+    }
+
+    loadLeaderboard();
+  </script>
+</body>
+</html>
